@@ -17,6 +17,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 DOWNLOADS = Path.home() / 'Downloads'
 DEST = DOWNLOADS / 'MAXIMUS — три варианта платформы'
+PROTOTYPES = DOWNLOADS / 'MAXIMUS — прототипы — 03.12.2026'
 FORMA = Path.home() / 'Documents/projects/forma'
 KITS = [
     dict(id='A', name='По шагам', folder='A — По шагам',
@@ -415,6 +416,7 @@ def main():
     global FONTS
     FONTS = font_css()
     DEST.mkdir(exist_ok=True, parents=True)
+    PROTOTYPES.mkdir(exist_ok=True, parents=True)
     (DEST / 'Проверка').mkdir(exist_ok=True)
     items, files = source_inventory()
     meta = {'maximus': revision(ROOT), 'forma': revision(FORMA), 'decimus': revision(Path.home()/'Documents/projects/decimus'), 'Swarm-brain': revision(Path.home()/'Documents/projects/Swarm-brain')}
@@ -427,8 +429,8 @@ def main():
         folder = DEST / kit['folder']
         folder.mkdir(exist_ok=True)
         (folder / 'Платформа.html').write_text(prototype(kit))
-        standalone = prototype(kit).replace('href="../index.html"', 'href="MAXIMUS — три варианта.html"')
-        (DOWNLOADS / f'MAXIMUS — {kit["id"]} — {kit["name"]} — 03.12.2026.html').write_text(standalone)
+        standalone = prototype(kit).replace('href="../index.html"', 'href="../MAXIMUS — три варианта.html"')
+        (PROTOTYPES / f'MAXIMUS — {kit["id"]} — {kit["name"]} — 03.12.2026.html').write_text(standalone)
         (folder / 'Комплект.html').write_text(document(f'Комплект {kit["id"]} {kit["name"]}', kit_body(kit), depth=1))
         (folder / 'Гайд онбординга.html').write_text(document(f'Гайд {kit["id"]} {kit["name"]}', guide_body(kit), depth=1, extra_script=GUIDE_SCRIPT))
     (DEST / 'Разбор и спецификация.html').write_text(document('Разбор и спецификация', report_body(items, files, meta)))
