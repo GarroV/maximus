@@ -18,6 +18,7 @@ ROOT = HERE.parents[2]
 DOWNLOADS = Path.home() / 'Downloads'
 DEST = DOWNLOADS / 'MAXIMUS — три варианта платформы'
 PROTOTYPES = DOWNLOADS / 'MAXIMUS — прототипы — 03.12.2026'
+WORKBOOK_EVIDENCE = Path.home() / 'Documents/workbench/scratch/maximus-workbook-20261203'
 FORMA = Path.home() / 'Documents/projects/forma'
 KITS = [
     dict(id='A', name='По шагам', folder='A — По шагам',
@@ -46,11 +47,11 @@ KITS = [
          short='Знакомые реестры, связанные одним месяцем и источниками чисел.',
          audience='Опытный бухгалтер, регулярная работа с большими таблицами.',
          metaphor='Тетрадь учёта за месяц',
-         guide='Начните с «Рабочей тетради»: там шесть рабочих разделов и контроль данных. Месяц и точка сохраняются при переходах. Из таблицы можно перейти к сотруднику или составу суммы, из отчёта — к первичному документу. Для первого входа доступны отдельная настройка и гайд.',
+         guide='Сначала пройдите шесть шагов настройки: организация, филиалы, команда, календарь, источники и проверка. Филиалы и люди добавляются списками. После настройки главная показывает ближайшее действие за месяц. Помощник объясняет экран и находит нужную настройку; выбранные месяц и филиал сохраняются при переходах.',
          strength='Короткий доступ к реестрам и сверке. Уместная плотность, общий контекст и постоянная связь с источником.',
-         tradeoff='Больше выбора на первом экране. Новому человеку нужна настройка и короткий маршрут; плотность не переносится на телефон управляющего.',
-         onboarding='Настройка → карта рабочих разделов → упражнение «от суммы к источнику».',
-         daily='Нужный реестр открывается напрямую, контекст месяца остаётся общим.',
+         tradeoff='Главная отдаёт приоритет ближайшему действию; редкие настройки открываются через отдельный раздел или помощника. Плотность реестров не переносится на телефон управляющего.',
+         onboarding='Шесть шагов → несколько филиалов → команда по одному или списком → первый месяц.',
+         daily='Главная показывает следующее действие и полноту данных. Реестры доступны из меню, настройки — отдельными карточками.',
          closure='Контрольный лист доступен рядом с рабочими разделами, итог связан с первичкой.',
          layout='Узкая светлая панель, рабочая полоса этапов, компактные реестры и контрольный лист. Внешний вид напоминает рабочий документ, а не копирует Excel.'),
 ]
@@ -276,11 +277,34 @@ def prototype(kit):
     mark = 'data:image/svg+xml;base64,' + base64.b64encode((ROOT / 'src/web/static/web/mark-small.svg').read_bytes()).decode()
     config = 'const CONFIG=' + json.dumps(kit, ensure_ascii=False) + ';const MARK=' + json.dumps(mark) + ';\n'
     js = config + (HERE / 'prototype.js').read_text() + '\n' + (HERE / 'extended.js').read_text() + '\nrender();'
+    if kit['id'] == 'C':
+        css += (HERE / 'workbook.css').read_text()
+        js = workbook_terms(js)
+        js += '\n' + (ROOT / 'packages/product-guide/guide-assistant.js').read_text()
+        js += '\n' + (HERE / 'workbook-help.js').read_text()
+        js += '\n' + (HERE / 'workbook.js').read_text() + '\nrender();'
     return f'''<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>MAXIMUS · {h(kit['name'])}</title><style>{css}</style></head><body><a href="#main" class="skip">Перейти к содержимому</a><div id="app"></div><dialog id="dialog" class="modal" aria-labelledby="dialog-title"></dialog><div id="toast" class="toast" role="status" aria-live="polite" hidden></div><noscript>Для кликабельного макета нужен JavaScript. Текстовый гайд и спецификация открываются без него.</noscript><script>{js}</script></body></html>'''
+
+
+def workbook_terms(text):
+    phrases = {'своей точки':'своего филиала','этой точки':'этого филиала',
+               'каждой точки':'каждого филиала','одной точки':'одного филиала',
+               'выбранной точки':'выбранного филиала','свою точку':'свой филиал',
+               'правильную точку':'правильный филиал','на свою точку':'на свой филиал',
+               'с точки':'с филиала','для точки':'для филиала'}
+    for source, target in phrases.items():
+        text = re.sub(re.escape(source), target, text, flags=re.I)
+    genitive = r'\b(управляющий|управляющего|управляющему|название|названия|имя|команда|команды|часы|часов|табель|табеля|касса|кассы|остаток|сотрудники|сотрудников|сотрудника|люди|людей|проверка|подтверждение) точки\b'
+    text = re.sub(genitive, lambda m: m[1] + ' филиала', text, flags=re.I)
+    forms = {'точка':'филиал','точки':'филиалы','точек':'филиалов','точке':'филиале',
+             'точку':'филиал','точкам':'филиалам','точками':'филиалами','точкой':'филиалом'}
+    return re.sub(r'\b(?:'+'|'.join(forms)+r')\b',lambda m:forms[m[0].lower()].capitalize() if m[0][0].isupper() else forms[m[0]],text,flags=re.I)
 
 
 def preview_image(kit):
     p = DEST / 'Проверка' / f'{kit["id"]}-desktop.png'
+    if kit['id'] == 'C' and (WORKBOOK_EVIDENCE / 'home-fresh.png').exists():
+        p = WORKBOOK_EVIDENCE / 'home-fresh.png'
     if p.exists():
         return f'<img src="data:image/png;base64,{base64.b64encode(p.read_bytes()).decode()}" alt="Стартовый экран варианта {kit["id"]} {h(kit["name"])}">'
     return f'<div class="mini {kit["id"]}" aria-hidden="true"><div class="rail"><i></i><i></i><i></i><i></i><i></i></div><div class="work"><b></b><div class="mainbox"><div class="line"></div><div class="line"></div></div><div class="line"></div><div class="line"></div><div class="line"></div></div></div>'
@@ -295,6 +319,7 @@ def index_body(items, files):
     for label, key in [('Первый вход', 'onboarding'), ('Каждый день', 'daily'), ('Закрытие месяца', 'closure'), ('Компромисс', 'tradeoff')]:
         body += f'<tr><td><strong>{label}</strong></td>' + ''.join(f'<td>{h(k[key])}</td>' for k in KITS) + '</tr>'
     body += f'''</tbody></table></div></section><section class="section"><h2>Что проработано в каждом комплекте</h2><div class="rule-grid"><section class="panel"><h3>Весь путь человека</h3><p>Вход и настройка, ежедневный сбор данных, документы, зарплата, сверка, закрытие, отчёт, экспорт. Отдельный мобильный путь управляющего.</p></section><section class="panel"><h3>Каждый тип элемента</h3><p>Навигация, поля, кнопки, таблицы, диалоги, статусы, пустота, отказ, сохранение и восстановление. Реестр содержит {len(items)} элементов из {sum(f['elements']>0 for f in files)} шаблонов с органами управления.</p></section><section class="panel"><h3>Онбординг</h3><p>Гайд в макете и автономный файл в каждом комплекте: зачем, где, готово когда, что делать при ошибке. Упражнения и чек-лист запуска.</p></section></div></section><section class="section"><h2>Как сравнить за 15 минут</h2><ol><li>Откройте A, B и C. Найдите следующее действие за месяц без гайда.</li><li>Добавьте расход 1 250 RSD с описанием. Проверьте ошибку пустой формы и успешную запись.</li><li>Откройте ведомость и нажмите сумму сотрудника: понятно ли, откуда число?</li><li>Откройте закрытие месяца: найдите препятствие и перейдите к исправлению.</li><li>Выберите «Управляющий точки» в полосе просмотра. Найдите часы, расход и отправку фото на телефоне.</li><li>Откройте гайд. Оцените, можете ли объяснить первый месяц новому человеку без автора продукта.</li></ol></section><section class="section"><h2>Основания и полный охват</h2><div class="inline-links"><a href="Разбор и спецификация.html">Разбор системы Додо и карта 26 модулей</a><a href="Все элементы.html">Поиск по каждому элементу текущих шаблонов</a><a href="Проверка/Результат.html">Фактически выполненная проверка</a></div></section><div class="callout warn"><strong>Границы пакета.</strong> Это три работающих в браузере макета, а не три развёрнутые версии сервиса. Сохранение учебных действий локальное. Настоящие вход, Excel, Dodo IS, банковские выплаты и расчёт по праву страны здесь не исполняются. Макеты русскоязычные. Изменение forma и перенос выбранного варианта в Django не выполнены.</div>'''
+    body = re.sub(r'<div class="callout"><strong>Моя рекомендация.*?</div>', '<div class="callout"><strong>Выбран онбординг из C «Рабочая тетрадь».</strong> В C добавлены несколько филиалов, команда списком и переиспользуемый помощник. Главная показывает следующий шаг работы. Меню настроек сохранено; A и B остаются вариантами для сравнения.</div>', body, count=1, flags=re.S)
     return body
 
 
@@ -347,6 +372,8 @@ def guide_body(k):
         body += f'<li><label><input type="checkbox" data-check="{i}"><span>{text}</span></label></li>'
     body += '''</ul><button type="button" class="no-print" onclick="window.print()">Печатать гайд</button></section><section class="panel section"><h2>Короткое упражнение для нового человека</h2><ol><li>Добавьте расход 1 250 RSD: «Хозяйственные материалы».</li><li>Найдите его в списке и назовите статус.</li><li>У Petar Petrović измените часы на 168; подтвердите часы точки с объяснением.</li><li>Рассчитайте ведомость и откройте его сумму.</li><li>Перейдите к закрытию и найдите оставшиеся препятствия.</li></ol><p>Задача выполнена, если человек проходит её без подсказок автора продукта. Время и ошибки стоит измерить на реальных пользователях; этот пакет не выдаёт проектную оценку за такое исследование.</p></section>'''
     shot = DEST / 'Проверка' / f'{k["id"]}-desktop.png'
+    if k['id'] == 'C' and (WORKBOOK_EVIDENCE / 'home-fresh.png').exists():
+        shot = WORKBOOK_EVIDENCE / 'home-fresh.png'
     if shot.exists():
         image_data = base64.b64encode(shot.read_bytes()).decode()
         anatomy = f'''<section class="section"><h2>Как читать рабочий экран</h2><img class="intro-image" src="data:image/png;base64,{image_data}" alt="Фактический стартовый экран варианта {k['id']} {h(k['name'])}"><ol><li><strong>Слева — рабочие области.</strong> Постоянное меню не меняет права пользователя.</li><li><strong>Сверху рабочего пространства — месяц и точка.</strong> Они сохраняются при переходах.</li><li><strong>В центре — текущая работа.</strong> {h(k['daily'])}</li><li><strong>Внизу левой панели — помощь и профиль.</strong> Здесь можно проверить партнёра и свою роль.</li><li><strong>Тонкая полоса над приложением — только просмотр макета.</strong> Выбор роли и сброс учебных данных не являются функциями рабочего кабинета.</li></ol></section>'''
@@ -431,8 +458,14 @@ def main():
         (folder / 'Платформа.html').write_text(prototype(kit))
         standalone = prototype(kit).replace('href="../index.html"', 'href="../MAXIMUS — три варианта.html"')
         (PROTOTYPES / f'MAXIMUS — {kit["id"]} — {kit["name"]} — 03.12.2026.html').write_text(standalone)
-        (folder / 'Комплект.html').write_text(document(f'Комплект {kit["id"]} {kit["name"]}', kit_body(kit), depth=1))
-        (folder / 'Гайд онбординга.html').write_text(document(f'Гайд {kit["id"]} {kit["name"]}', guide_body(kit), depth=1, extra_script=GUIDE_SCRIPT))
+        details = kit_body(kit)
+        guide = guide_body(kit)
+        if kit['id'] == 'C':
+            details = workbook_terms(details)
+            guide = workbook_terms(guide)
+            guide = guide.replace('<section class="section"><h2>Кто что делает</h2>', '<section class="panel section"><h2>Филиалы, команда и помощник</h2><p>В шаге «Филиалы» добавляйте несколько филиалов, указывая название и город каждого. В шаге «Команда» добавляйте людей по одному или списком; у каждого выберите филиал, должность, ставку и дату условий. Списки сохраняются при возврате и перезагрузке.</p><p>Помощник доступен из боковой панели и по значку вопроса. Напишите, например, «как добавить людей» или «почему нельзя закрыть месяц»: он объяснит шаги и откроет доступный вам раздел.</p></section><section class="section"><h2>Кто что делает</h2>')
+        (folder / 'Комплект.html').write_text(document(f'Комплект {kit["id"]} {kit["name"]}', details, depth=1))
+        (folder / 'Гайд онбординга.html').write_text(document(f'Гайд {kit["id"]} {kit["name"]}', guide, depth=1, extra_script=GUIDE_SCRIPT))
     (DEST / 'Разбор и спецификация.html').write_text(document('Разбор и спецификация', report_body(items, files, meta)))
     (DEST / 'Все элементы.html').write_text(document('Все элементы', inventory_body(items, files), extra_script=INVENTORY_SCRIPT))
     (DEST / 'Реестр элементов.json').write_text(json.dumps(dict(metadata=meta,templates=files,elements=items),ensure_ascii=False,indent=2))
