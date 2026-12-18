@@ -16,6 +16,7 @@ from . import (
     guide,
     inbox_split_views,
     papers_views,
+    partner_view,
     people_views,
     period_pages,
     person_views,
@@ -110,6 +111,8 @@ urlpatterns = [
     # админки партнёра: право не партнёрское, и по адресу это должно быть видно
     # так же, как видно по правам.
     path("platform/", platform_views.index, name="platform-index"),
+    path("platform/partner-view/exit/", partner_view.leave, name="partner-view-exit"),
+    path("platform/<uuid:tenant_id>/open/", partner_view.enter, name="partner-view-enter"),
     path("platform/new/", platform_views.space_create, name="platform-space-create"),
     # Курсы для консолидации сети (T209): справочник общий, ведёт платформа.
     path("platform/rates/", rates_views.rates, name="platform-rates"),

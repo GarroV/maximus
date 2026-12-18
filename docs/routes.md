@@ -127,6 +127,7 @@
 | `/periods/open/` | `period-open` | `web.views.open_month` |
 | `/platform/` | `platform-index` | `web.platform_views.index` |
 | `/platform/<uuid:tenant_id>/` | `platform-space` | `web.platform_views.space` |
+| `/platform/<uuid:tenant_id>/open/` | `partner-view-enter` | `web.partner_view.enter` |
 | `/platform/<uuid:tenant_id>/organizations/` | `platform-organizations` | `web.platform_views.organizations` |
 | `/platform/<uuid:tenant_id>/organizations/<uuid:organization_id>/` | `platform-organization` | `web.platform_views.organization_edit` |
 | `/platform/<uuid:tenant_id>/organizations/new/` | `platform-organization-create` | `web.platform_views.organization_edit` |
@@ -134,6 +135,7 @@
 | `/platform/<uuid:tenant_id>/roles/` | `platform-member-role` | `web.platform_views.member_role` |
 | `/platform/history/` | `platform-history` | `web.platform_views.history` |
 | `/platform/new/` | `platform-space-create` | `web.platform_views.space_create` |
+| `/platform/partner-view/exit/` | `partner-view-exit` | `web.partner_view.leave` |
 | `/platform/rates/` | `platform-rates` | `web.rates_views.rates` |
 | `/platform/settings/` | `platform-settings` | `web.platform_views.settings` |
 | `/platform/users/` | `platform-users` | `web.platform_views.users` |

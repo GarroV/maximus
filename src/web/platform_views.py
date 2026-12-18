@@ -21,6 +21,7 @@ from core.models import LegalEntity, Membership, PlatformEvent, Role, Tenant, Un
 from core.roles import DEFAULT_TITLES, ROLE_ORDER
 from core.spaces import SpaceRefused, create_space, is_platform_admin
 
+from .partner_view import active_memberships
 from .principal import get_current_principal
 from .roles_display import role_choice, shown_role_title
 from .roles_views import membership_units
@@ -115,6 +116,7 @@ def index(request):
         {
             "spaces": [s for s in _spaces() if not request.GET.get("q") or
                        request.GET["q"].casefold() in (s.title + " " + s.code).casefold()],
+            "has_spaces": Tenant.objects.exists(),
             "notice": request.session.pop("platform_notice", ""),
             "error": request.session.pop("platform_error", ""),
         },
@@ -216,6 +218,10 @@ def _people(tenant_id):
         found[user.pk]["username"] = user.username
         found[user.pk]["is_active"] = user.is_active
         found[user.pk]["email"] = user.email
+        found[user.pk]["can_open"] = (
+            user.is_active and not platform.protected_account(user.pk)
+            and active_memberships(tenant_id, user.pk).exists()
+        )
 
     return sorted(found.values(), key=lambda row: row["name"])
 

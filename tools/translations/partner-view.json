@@ -1,0 +1,16 @@
+{
+  "Режим партнёра": {"en": "Partner mode", "sr": "Režim partnera"},
+  "Вернуться в мастер-админку": {"en": "Return to platform admin", "sr": "Nazad na administraciju platforme"},
+  "Вы работаете с правами этого пользователя. Изменения сохраняются в пространстве.": {"en": "You are using this user's permissions. Changes are saved in this space.", "sr": "Radite sa pravima ovog korisnika. Izmene se čuvaju u ovom prostoru."},
+  "Начните с пространства партнёра": {"en": "Start with a partner space", "sr": "Počnite od prostora partnera"},
+  "Сейчас вы в мастер-админке. Табель, зарплаты, P&L и справочники находятся внутри пространства партнёра.": {"en": "You are in platform administration. Timesheets, payroll, P&L and directories are inside a partner space.", "sr": "Nalazite se u administraciji platforme. Evidencija sati, zarade, P&L i šifarnici nalaze se unutar prostora partnera."},
+  "Создайте пространство и первого пользователя.": {"en": "Create a space and its first user.", "sr": "Kreirajte prostor i prvog korisnika."},
+  "Откройте его в режиме партнёра — повторный вход не нужен.": {"en": "Open it in partner mode without signing in again.", "sr": "Otvorite ga u režimu partnera bez ponovnog prijavljivanja."},
+  "Пройдите «Настройку партнёра»: от организации до первого месяца.": {"en": "Follow Partner setup, from your organization to the first month.", "sr": "Pratite Podešavanje partnera, od organizacije do prvog meseca."},
+  "Откройте продукт с правами пользователя: меню и данные будут такими же, как у него.": {"en": "Open the product with a user's permissions to see their menu and data.", "sr": "Otvorite proizvod sa pravima korisnika da biste videli njegov meni i podatke."},
+  "Открыть как партнёр": {"en": "Open as partner", "sr": "Otvori kao partner"},
+  "Режим партнёра завершён: доступ пользователя изменился.": {"en": "Partner mode ended because the user's access changed.", "sr": "Režim partnera je završen jer su prava korisnika promenjena."},
+  "Выберите действующего пользователя этого пространства.": {"en": "Choose an active user of this space.", "sr": "Izaberite aktivnog korisnika ovog prostora."},
+  "Режим партнёра открыт": {"en": "Partner mode started", "sr": "Režim partnera je pokrenut"},
+  "Режим партнёра завершён": {"en": "Partner mode ended", "sr": "Režim partnera je završen"}
+}
