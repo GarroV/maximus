@@ -11893,7 +11893,7 @@ msgstr "A platform administrator cannot be disabled from this console."
 
 #: новые строки, добавлены tools/apply_translations.py
 msgid "Поиск"
-msgstr "Search query"
+msgstr "Search"
 
 #: новые строки, добавлены tools/apply_translations.py
 msgid "Показаны первые 200 записей. Для уточнения используйте поиск."
@@ -12133,3 +12133,65 @@ msgstr "Hours and expenses are entered per unit — a pizzeria."
 #: новые строки, добавлены tools/apply_translations.py
 msgid "сделано"
 msgstr "done"
+
+#: новые строки, добавлены tools/apply_translations.py
+msgid "Вернуться в мастер-админку"
+msgstr "Return to platform admin"
+
+#: новые строки, добавлены tools/apply_translations.py
+msgid ""
+"Вы работаете с правами этого пользователя. Изменения сохраняются в "
+"пространстве."
+msgstr "You are using this user's permissions. Changes are saved in this space."
+
+#: новые строки, добавлены tools/apply_translations.py
+msgid "Выберите действующего пользователя этого пространства."
+msgstr "Choose an active user of this space."
+
+#: новые строки, добавлены tools/apply_translations.py
+msgid "Начните с пространства партнёра"
+msgstr "Start with a partner space"
+
+#: новые строки, добавлены tools/apply_translations.py
+msgid "Откройте его в режиме партнёра — повторный вход не нужен."
+msgstr "Open it in partner mode without signing in again."
+
+#: новые строки, добавлены tools/apply_translations.py
+msgid ""
+"Откройте продукт с правами пользователя: меню и данные будут такими же, "
+"как у него."
+msgstr "Open the product with a user's permissions to see their menu and data."
+
+#: новые строки, добавлены tools/apply_translations.py
+msgid "Открыть как партнёр"
+msgstr "Open as partner"
+
+#: новые строки, добавлены tools/apply_translations.py
+msgid "Пройдите «Настройку партнёра»: от организации до первого месяца."
+msgstr "Follow Partner setup, from your organization to the first month."
+
+#: новые строки, добавлены tools/apply_translations.py
+msgid "Режим партнёра"
+msgstr "Partner mode"
+
+#: новые строки, добавлены tools/apply_translations.py
+msgid "Режим партнёра завершён"
+msgstr "Partner mode ended"
+
+#: новые строки, добавлены tools/apply_translations.py
+msgid "Режим партнёра завершён: доступ пользователя изменился."
+msgstr "Partner mode ended because the user's access changed."
+
+#: новые строки, добавлены tools/apply_translations.py
+msgid "Режим партнёра открыт"
+msgstr "Partner mode started"
+
+#: новые строки, добавлены tools/apply_translations.py
+msgid ""
+"Сейчас вы в мастер-админке. Табель, зарплаты, P&L и справочники "
+"находятся внутри пространства партнёра."
+msgstr "You are in platform administration. Timesheets, payroll, P&L and directories are inside a partner space."
+
+#: новые строки, добавлены tools/apply_translations.py
+msgid "Создайте пространство и первого пользователя."
+msgstr "Create a space and its first user."

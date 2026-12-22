@@ -217,6 +217,7 @@ def principal(request) -> dict:
     return {
         "platform_admin": operator,
         "platform_mode": operator and request.path.startswith("/platform/"),
+        "partner_view": getattr(request, "partner_view", None),
         "principal": who,
         "visible_ledgers_title": (
             ", ".join(ledger_title(name) for name in who.visible_ledgers) if who else ""

@@ -26,14 +26,16 @@
 {% include 'web/platform/_space_nav.html' %}
 {% include 'web/platform/_credentials.html' %}
 <h2>{% translate "Люди пространства" %}</h2>
-<p><a class="btn primary" href="{% url 'platform-person-create' tenant_id=space.pk %}">{% translate 'Добавить пользователя' %}</a></p>
-<p><a class="btn" href="{% url 'platform-member-role' tenant_id=space.id %}">{% translate "Выдать роль" %}</a></p>
+<p class="note">{% translate 'Откройте продукт с правами пользователя: меню и данные будут такими же, как у него.' %}</p>
+<div class="platform-actions"><a class="btn primary" href="{% url 'platform-person-create' tenant_id=space.pk %}">{% translate 'Добавить пользователя' %}</a>
+<a class="btn" href="{% url 'platform-member-role' tenant_id=space.id %}">{% translate "Выдать роль" %}</a></div>
 {% scroll %}<table class="stack">
   <thead>
     <tr>
       <th>{% translate "Человек" %}</th>
       <th>{% translate "Логин" %}</th>
       <th>{% translate "Роли" %}</th>
+      <th>{% translate 'Работа партнёра' %}</th>
     </tr>
   </thead>
   <tbody>
@@ -52,9 +54,10 @@
           </span>
         </form>
       {% endfor %}</td>
+      <td data-label="{% translate 'Работа партнёра' %}">{% if person.can_open %}<form method="post" action="{% url 'partner-view-enter' tenant_id=space.pk %}">{% csrf_token %}<input type="hidden" name="user_id" value="{{ person.user_id }}"><button class="btn" type="submit">{% translate 'Открыть как партнёр' %}</button></form>{% else %}<span class="muted">—</span>{% endif %}</td>
     </tr>
     {% empty %}
-    <tr><td colspan="3">{% translate "В пространстве нет ни одного человека." %}</td></tr>
+    <tr><td colspan="4">{% translate "В пространстве нет ни одного человека." %}</td></tr>
     {% endfor %}
   </tbody>
 </table>{% endscroll %}

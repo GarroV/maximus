@@ -114,4 +114,12 @@ class DbContextMiddleware:
             from django.db import connection
 
             set_db_context(connection, session_user_id(request))
-            return self.get_response(request)
+            from .partner_view import apply_partner_view
+
+            response = apply_partner_view(request)
+            if response is not None:
+                return response
+            response = self.get_response(request)
+            if getattr(request, "partner_view", None):
+                response.headers["Cache-Control"] = "no-store"
+            return response

@@ -23,9 +23,21 @@
 {% if notice %}{% notice "ok" %}{{ notice }}{% endnotice %}{% endif %}
 {% if error %}{% notice "alert" %}{{ error }}{% endnotice %}{% endif %}
 
-<p><a class="btn primary" href="{% url 'platform-space-create' %}">{% translate "Завести пространство" %}</a> <a class="btn" href="{% url 'platform-rates' %}">{% translate "Курсы валют" %}</a></p>
+{% if not has_spaces %}
+<section class="card platform-start">
+<h2>{% translate 'Начните с пространства партнёра' %}</h2>
+<p>{% translate 'Сейчас вы в мастер-админке. Табель, зарплаты, P&L и справочники находятся внутри пространства партнёра.' %}</p>
+<ol>
+<li>{% translate 'Создайте пространство и первого пользователя.' %}</li>
+<li>{% translate 'Откройте его в режиме партнёра — повторный вход не нужен.' %}</li>
+<li>{% translate 'Пройдите «Настройку партнёра»: от организации до первого месяца.' %}</li>
+</ol>
+<a class="btn primary" href="{% url 'platform-space-create' %}">{% translate "Завести пространство" %}</a>
+</section>
+{% else %}
+<div class="platform-actions"><a class="btn primary" href="{% url 'platform-space-create' %}">{% translate "Завести пространство" %}</a> <a class="btn" href="{% url 'platform-rates' %}">{% translate "Курсы валют" %}</a></div>
 
-<form method="get" class="inline"><label for="q">{% translate 'Поиск' %}</label><input id="q" name="q" value="{{ request.GET.q }}"><button>{% translate 'Найти' %}</button></form>
+<form method="get" class="search row" role="search"><div class="field"><label for="q">{% translate 'Поиск' %}</label><input id="q" name="q" value="{{ request.GET.q|default:'' }}"></div><button class="btn btn--sm" type="submit">{% translate 'Найти' %}</button></form>
 <p class="note">{% translate 'Последний вход — вход учётной записи, не посещение конкретного пространства.' %}</p>
 {% scroll %}<table class="stack">
   <thead>
@@ -59,5 +71,6 @@
     {% endfor %}
   </tbody>
 </table>{% endscroll %}
+{% endif %}
 
 {% endblock %}

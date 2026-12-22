@@ -11977,3 +11977,65 @@ msgstr "Sati i troškovi se unose po objektu — picerija."
 #: новые строки, добавлены tools/apply_translations.py
 msgid "сделано"
 msgstr "urađeno"
+
+#: новые строки, добавлены tools/apply_translations.py
+msgid "Вернуться в мастер-админку"
+msgstr "Nazad na administraciju platforme"
+
+#: новые строки, добавлены tools/apply_translations.py
+msgid ""
+"Вы работаете с правами этого пользователя. Изменения сохраняются в "
+"пространстве."
+msgstr "Radite sa pravima ovog korisnika. Izmene se čuvaju u ovom prostoru."
+
+#: новые строки, добавлены tools/apply_translations.py
+msgid "Выберите действующего пользователя этого пространства."
+msgstr "Izaberite aktivnog korisnika ovog prostora."
+
+#: новые строки, добавлены tools/apply_translations.py
+msgid "Начните с пространства партнёра"
+msgstr "Počnite od prostora partnera"
+
+#: новые строки, добавлены tools/apply_translations.py
+msgid "Откройте его в режиме партнёра — повторный вход не нужен."
+msgstr "Otvorite ga u režimu partnera bez ponovnog prijavljivanja."
+
+#: новые строки, добавлены tools/apply_translations.py
+msgid ""
+"Откройте продукт с правами пользователя: меню и данные будут такими же, "
+"как у него."
+msgstr "Otvorite proizvod sa pravima korisnika da biste videli njegov meni i podatke."
+
+#: новые строки, добавлены tools/apply_translations.py
+msgid "Открыть как партнёр"
+msgstr "Otvori kao partner"
+
+#: новые строки, добавлены tools/apply_translations.py
+msgid "Пройдите «Настройку партнёра»: от организации до первого месяца."
+msgstr "Pratite Podešavanje partnera, od organizacije do prvog meseca."
+
+#: новые строки, добавлены tools/apply_translations.py
+msgid "Режим партнёра"
+msgstr "Režim partnera"
+
+#: новые строки, добавлены tools/apply_translations.py
+msgid "Режим партнёра завершён"
+msgstr "Režim partnera je završen"
+
+#: новые строки, добавлены tools/apply_translations.py
+msgid "Режим партнёра завершён: доступ пользователя изменился."
+msgstr "Režim partnera je završen jer su prava korisnika promenjena."
+
+#: новые строки, добавлены tools/apply_translations.py
+msgid "Режим партнёра открыт"
+msgstr "Režim partnera je pokrenut"
+
+#: новые строки, добавлены tools/apply_translations.py
+msgid ""
+"Сейчас вы в мастер-админке. Табель, зарплаты, P&L и справочники "
+"находятся внутри пространства партнёра."
+msgstr "Nalazite se u administraciji platforme. Evidencija sati, zarade, P&L i šifarnici nalaze se unutar prostora partnera."
+
+#: новые строки, добавлены tools/apply_translations.py
+msgid "Создайте пространство и первого пользователя."
+msgstr "Kreirajte prostor i prvog korisnika."

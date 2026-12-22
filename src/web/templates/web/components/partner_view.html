@@ -1,0 +1,8 @@
+{% load i18n %}
+<aside class="partner-view" aria-label="{% translate 'Режим партнёра' %}">
+  <div><strong>{% translate 'Режим партнёра' %}</strong>
+    <p>{{ principal.tenant_title }} · {{ principal.display_name }} · {{ principal.role_title }}</p>
+    <p class="note">{% translate 'Вы работаете с правами этого пользователя. Изменения сохраняются в пространстве.' %}</p>
+  </div>
+  <form method="post" action="{% url 'partner-view-exit' %}">{% csrf_token %}<button class="btn" type="submit">{% translate 'Вернуться в мастер-админку' %}</button></form>
+</aside>

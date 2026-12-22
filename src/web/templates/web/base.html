@@ -104,7 +104,7 @@
 {% endif %}
 <div class="shell">
 {% if principal %}{% include "web/components/sidenav.html" %}{% endif %}
-<main id="content" tabindex="-1">{% block content %}{% endblock %}</main>
+<main id="content" tabindex="-1">{% if partner_view %}{% include "web/components/partner_view.html" %}{% endif %}{% block content %}{% endblock %}</main>
 </div>
 {% if principal %}{% include "web/components/tabbar.html" %}{% endif %}
 {% endblock %}

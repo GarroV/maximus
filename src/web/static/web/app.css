@@ -883,6 +883,20 @@ form.card .checks > legend { padding: 0; }
 
 /* Фильтры — одной строкой над таблицей. Столбиком они занимали четверть
    экрана до первой строки данных, хотя пять коротких полей встают в ряд. */
+.platform-actions {
+  display: flex; flex-wrap: wrap; gap: var(--space-4); margin-bottom: var(--space-8);
+}
+.platform-start { max-width: 48rem; padding: var(--space-7); }
+.platform-start li { margin-bottom: var(--space-3); }
+.partner-view {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: var(--space-4); padding: var(--space-5); margin-bottom: var(--space-7);
+  border: 1px solid var(--line-control); border-radius: var(--r-block);
+  background: var(--accent-soft);
+}
+.partner-view p { margin: var(--space-2) 0 0; }
+.partner-view .note { color: var(--ink-2); }
+.partner-view form { margin: 0; }
 form.search.row {
   display: flex; flex-wrap: wrap; align-items: end;
   gap: var(--space-6) var(--space-7); margin: 0 0 var(--space-8);
@@ -1735,6 +1749,7 @@ form.card.expense-form { max-width: 560px; }
   padding: var(--space-5) var(--space-7); border-bottom: 1px solid var(--line);
 }
 .setup__step:last-child { border-bottom: 0; }
+.setup__step > a { flex: 0 0 auto; width: auto; }
 .setup__step.done .setup__title { color: var(--ink-3); }
 .setup__text { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); min-width: 0; }
 .setup__title { font-weight: var(--w-semibold); margin-right: var(--space-3); }
