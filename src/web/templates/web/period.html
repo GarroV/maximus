@@ -333,11 +333,11 @@
       <form method="post" action="{% url 'period-postpone' period.id %}" class="search row">
         {% csrf_token %}
         <input type="hidden" name="finding" value="{{ found.code }}">
-        <p class="field">
+        <div class="field">
           <label for="why-{{ found.code }}">{% translate "Отложить, потому что" %}</label>
           <input type="text" id="why-{{ found.code }}" name="reason" required
                  placeholder="{% translate "выписка придёт послезавтра, платим сегодня" %}">
-        </p>
+        </div>
         <button type="submit">{% translate "Отложить" %}</button>
       </form>
     {% endif %}

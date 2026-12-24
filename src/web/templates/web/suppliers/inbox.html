@@ -51,8 +51,8 @@
 
 {% translate "Статья расхода" as item_label %}{% translate "Не выбрана" as not_chosen %}{% translate "Точка" as unit_label %}
 <form id="inbox-batch" class="search row" method="post" action="{% url 'inbox-batch' %}">{% csrf_token %}
-  <p class="field">{% include "web/components/select.html" with id="batch-item" name="item" label=item_label options=batch_items required=1 empty_label=not_chosen empty_selected=1 %}</p>
-  <p class="field">{% include "web/components/select.html" with id="batch-unit" name="unit" label=unit_label options=batch_units required=1 %}</p>
+  <div class="field">{% include "web/components/select.html" with id="batch-item" name="item" label=item_label options=batch_items required=1 empty_label=not_chosen empty_selected=1 %}</div>
+  <div class="field">{% include "web/components/select.html" with id="batch-unit" name="unit" label=unit_label options=batch_units required=1 %}</div>
   <button class="primary" type="submit">{% translate "Присвоить статью отмеченным" %}</button>
   {% comment %}Та же отметка, другая страница: разнесение — своя функция (D081).
   formnovalidate — поля статьи и точки здесь ни при чём.{% endcomment %}

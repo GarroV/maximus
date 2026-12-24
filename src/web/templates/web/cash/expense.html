@@ -77,7 +77,7 @@
   </div>
 
   {% comment %}Сумма с валютой партнёра рядом: валюта — из его настроек (`tenants.base_currency`), а не строка в коде.{% endcomment %}
-  <p class="field">
+  <div class="field">
     <label for="amount">{{ form.amount.label }}</label>
     <span class="amount">
       <input type="text" id="amount" name="amount" inputmode="decimal" autocomplete="off"
@@ -86,7 +86,7 @@
       {% if form.currency %}<span class="amount__cur">{{ form.currency }}</span>{% endif %}
     </span>
     <span class="note" id="amount_help">{{ form.amount.help }}</span>
-  </p>
+  </div>
 
   {% include "web/directory/fields.html" with fields=form.item_fields %}
   {% if not form.item_fields %}<p class="note">{{ form.item_hint }}</p>{% endif %}

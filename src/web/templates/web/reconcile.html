@@ -300,12 +300,12 @@
   <p><b>{{ found.person }}</b> · {{ found.component }}</p>
   <p class="note">{% blocktranslate with ours=found.ours theirs=found.theirs diff=found.diff %}У нас {{ ours }}, в таблице {{ theirs }}, разница {{ diff }}{% endblocktranslate %}</p>
   {% translate "Чья ошибка" as decision_label %}{% translate "Не выбрана" as not_chosen %}
-  <p class="field">{% include "web/components/select.html" with id="decision-"|add:found.id name="decision" label=decision_label options=decisions required=1 empty_label=not_chosen empty_selected=1 %}</p>
-  <p class="field">
+  <div class="field">{% include "web/components/select.html" with id="decision-"|add:found.id name="decision" label=decision_label options=decisions required=1 empty_label=not_chosen empty_selected=1 %}</div>
+  <div class="field">
     <label for="note-{{ found.id }}">{% translate "Почему" %}</label>
     <input type="text" id="note-{{ found.id }}" name="note" required
            placeholder="{% translate "например: в таблице не учтена премия за июнь" %}">
-  </p>
+  </div>
   <button type="submit">{% translate "Записать решение" %}</button>
 </form>
 {% endfor %}

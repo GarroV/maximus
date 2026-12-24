@@ -27,24 +27,24 @@
 <form method="post" action="{% url 'directory-groups-raise' %}" class="card">
   {% csrf_token %}
   <input type="hidden" name="preview" value="1">
-  <p class="field">
+  <div class="field">
     <label for="raise-group">{% translate "Группа" %}</label>
     <select id="raise-group" name="group" required>
       {% for item in groups %}<option value="{{ item.id }}"{% if item.selected %} selected{% endif %}>{{ item.title }}</option>{% endfor %}
     </select>
-  </p>
-  <p class="field">
+  </div>
+  <div class="field">
     <label for="raise-from">{% translate "Действует с" %}</label>
     <input type="date" id="raise-from" name="valid_from" value="{{ entered.valid_from }}" required>
-  </p>
-  <p class="field">
+  </div>
+  <div class="field">
     <label for="raise-percent">{% translate "Проценты" %}</label>
     <input type="text" inputmode="decimal" id="raise-percent" name="percent" value="{{ entered.percent }}" placeholder="10">
-  </p>
-  <p class="field">
+  </div>
+  <div class="field">
     <label for="raise-amount">{% translate "или сумма" %}</label>
     <input type="text" inputmode="decimal" id="raise-amount" name="amount" value="{{ entered.amount }}" placeholder="25">
-  </p>
+  </div>
   <button class="primary" type="submit">{% translate "Показать, кого затронет" %}</button>
 </form>
 {% else %}

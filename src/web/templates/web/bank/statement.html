@@ -178,8 +178,8 @@
     <div>
       <form class="search row" method="post" action="{{ card.act_url }}">{% csrf_token %}
         <input type="hidden" name="action" value="not_ours">
-        <p class="field"><label for="why-{{ card.id }}">{% translate "Не наш платёж — почему" %}</label>
-        <input type="text" id="why-{{ card.id }}" name="why" maxlength="500" required placeholder="{% translate "Например: личная трата партнёра с расчётного счёта" %}"></p>
+        <div class="field"><label for="why-{{ card.id }}">{% translate "Не наш платёж — почему" %}</label>
+        <input type="text" id="why-{{ card.id }}" name="why" maxlength="500" required placeholder="{% translate "Например: личная трата партнёра с расчётного счёта" %}"></div>
         <button type="submit">{% translate "Не наш платёж" %}</button>
       </form>
     </div>
