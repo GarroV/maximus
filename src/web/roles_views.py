@@ -504,6 +504,11 @@ def _term(request):
     return until, ""
 
 
+def _is_in_force(membership):
+    """Членство действует: срока нет или он ещё не вышел (так же читает доступ `principal`)."""
+    return membership.expires_at is None or membership.expires_at >= date.today()
+
+
 def _reason(request):
     """Причина из формы. Пустая не принимается — по тому же доводу, что у отката.
 
@@ -707,10 +712,13 @@ def person_roles(request, user_id):
     if refused_term:
         return _person_page(request, who, person, error=refused_term, status=400)
 
-    already = Membership.objects.filter(
+    # Истёкшее членство доступа не даёт, поэтому «уже есть» отвечает только на
+    # действующее. Выдать заново истёкшую — значит продлить ту же строку: ключ
+    # «человек + роль» уникален, и вторая строка не завелась бы (#954).
+    existing = Membership.objects.filter(
         tenant_id=who.tenant_id, user_id=user_id, role_id=role.pk,
-    ).exists()
-    if already:
+    ).first()
+    if existing is not None and _is_in_force(existing):
         return _person_page(request, who, person,
                             error=_("Эта роль у человека уже есть."), status=409)
 
@@ -719,10 +727,15 @@ def person_roles(request, user_id):
         return _person_page(request, who, person, error=refused_unit, status=400)
 
     with transaction.atomic():
-        Membership.objects.create(
-            tenant_id=who.tenant_id, user_id=user_id, role_id=role.pk, expires_at=until,
-            unit_ids=unit_ids,
-        )
+        if existing is None:
+            Membership.objects.create(
+                tenant_id=who.tenant_id, user_id=user_id, role_id=role.pk, expires_at=until,
+                unit_ids=unit_ids,
+            )
+        else:
+            existing.expires_at = until
+            existing.unit_ids = unit_ids
+            existing.save(update_fields=["expires_at", "unit_ids"])
         _record(who, subject=user_id, action=GRANTED, role=role,
                 until=until, reason=reason)
     request.session["roles_notice"] = _("Роль «%(role)s» выдана.") % {"role": _title(role)}
