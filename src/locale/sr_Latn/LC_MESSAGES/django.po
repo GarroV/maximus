@@ -12039,3 +12039,9 @@ msgstr "Nalazite se u administraciji platforme. Evidencija sati, zarade, P&L i �
 #: новые строки, добавлены tools/apply_translations.py
 msgid "Создайте пространство и первого пользователя."
 msgstr "Kreirajte prostor i prvog korisnika."
+
+#: новые строки, добавлены tools/apply_translations.py
+msgid ""
+"Месяц ещё не рассчитан: ФОТ и стоимость часа появятся после расчёта. "
+"Прочерк здесь — «не посчитано», а не ноль."
+msgstr "Mesec još nije obračunat: fond zarada i cena sata pojaviće se posle obračuna. Crtica ovde znači „nije obračunato“, a ne nula."

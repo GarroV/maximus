@@ -85,6 +85,34 @@ class TestДинамикаПоМесяцам:
         assert report.months[0].hour_cost is None
 
 
+class TestНепосчитанныйМесяц:
+    """Часы есть, а расчёта нет: ФОТ нулём не бывает, нулю здесь место только как «не посчитано» (#1030)."""
+
+    def test_стоимость_часа_без_расчёта_прочерк_а_не_ноль(self):
+        report = people.assemble([fact(JAN, "a", payroll="0", hours="160")], [])
+        assert report.months[0].hour_cost is None
+        assert report.months[0].per_head is None
+
+    def test_в_разрезе_стоимость_часа_без_расчёта_тоже_не_ноль(self):
+        report = people.assemble([fact(JAN, "a", payroll="0", hours="160")], [])
+        assert report.by_unit[0].hour_cost is None
+        assert report.by_group[0].hour_cost is None
+
+    def test_посчитанный_месяц_не_затронут(self):
+        report = people.assemble([fact(JAN, "a", payroll="320", hours="160")], [])
+        assert report.months[0].hour_cost == Decimal("2")
+        assert report.months[0].per_head == Decimal("320")
+        assert report.payroll_known is True
+
+    def test_расчёт_известен_если_хоть_в_одном_месяце_он_есть(self):
+        report = people.assemble(
+            [fact(JAN, "a", payroll="0", hours="160"), fact(FEB, "a", payroll="50", hours="160")],
+            [],
+        )
+        assert report.payroll_known is True
+        assert people.assemble([fact(JAN, "a", payroll="0", hours="160")], []).payroll_known is False
+
+
 class TestДоляФотОтВыручки:
     """Выручки в продукте нет; отчёт обязан молчать об этом словами, а не нулём."""
 

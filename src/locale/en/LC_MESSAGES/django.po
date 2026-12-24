@@ -12195,3 +12195,9 @@ msgstr "You are in platform administration. Timesheets, payroll, P&L and directo
 #: новые строки, добавлены tools/apply_translations.py
 msgid "Создайте пространство и первого пользователя."
 msgstr "Create a space and its first user."
+
+#: новые строки, добавлены tools/apply_translations.py
+msgid ""
+"Месяц ещё не рассчитан: ФОТ и стоимость часа появятся после расчёта. "
+"Прочерк здесь — «не посчитано», а не ноль."
+msgstr "The month has not been calculated yet: payroll cost and hourly cost will appear after the calculation. A dash here means “not calculated”, not zero."

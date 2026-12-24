@@ -213,7 +213,7 @@ def _cost(report) -> dict:
             {
                 "month": month_title(month.period),
                 "code": month.period.isoformat(),
-                "value": money(month.payroll),
+                "value": _pay(month.payroll),
                 "sub": _people(month.heads),
                 "share": _share(month.share),
                 "width": int(month.payroll / top * TOP_BAR) if top else 0,
@@ -241,21 +241,33 @@ def _cost(report) -> dict:
             },
             {
                 "label": _("ФОТ за период"),
-                "value": money(report.payroll),
+                "value": _pay(report.payroll),
                 "delta": "",
                 "base": _period_share(report),
             },
         ],
         "revenue_known": report.revenue_known,
+        "payroll_known": report.payroll_known,
         "cost_rows": [_cost_row(row, _unit_title) for row in report.by_unit],
         "group_rows": [_cost_row(row, _group_title) for row in report.by_group],
         "cost_total": {
-            "payroll": money(report.payroll),
+            "payroll": _pay(report.payroll),
             "hours": hours(report.hours),
-            "hour_cost": money(report.payroll / report.hours if report.hours else None),
+            "hour_cost": money(
+                report.payroll / report.hours if report.hours and report.payroll else None
+            ),
             "heads": report.heads,
         },
     }
+
+
+def _pay(value: Decimal) -> str:
+    """ФОТ для экрана: ноль — «не посчитано», и показывается прочерком (#1030).
+
+    Труд бесплатным не бывает, а нулевой ФОТ рядом с настоящими часами читался
+    как посчитанный ответ «платим ноль за 4562 часа».
+    """
+    return money(value or None)
 
 
 def _change(last, before, field: str, *, points: bool = False) -> dict:
@@ -307,7 +319,7 @@ def _cost_row(row, title) -> dict:
     return {
         "code": row.code,
         "title": title(row.code, row.title),
-        "payroll": money(row.payroll),
+        "payroll": _pay(row.payroll),
         "hours": hours(row.hours),
         "hour_cost": money(row.hour_cost),
         "heads": row.heads,

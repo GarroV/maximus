@@ -107,12 +107,16 @@ class MonthPoint:
 
     @property
     def hour_cost(self) -> Decimal | None:
-        """Стоимость отработанного часа. Нет часов — нет и ответа."""
-        return (self.payroll / self.hours) if self.hours else None
+        """Стоимость отработанного часа. Нет часов или расчёта — нет и ответа.
+
+        ФОТ ноль при живых часах — это месяц, который ещё не посчитан, а не
+        бесплатный труд: «0,00» читался бы как посчитанный ответ (#1030).
+        """
+        return (self.payroll / self.hours) if self.hours and self.payroll else None
 
     @property
     def per_head(self) -> Decimal | None:
-        return (self.payroll / self.heads) if self.heads else None
+        return (self.payroll / self.heads) if self.heads and self.payroll else None
 
     @property
     def share(self) -> Decimal | None:
@@ -139,7 +143,7 @@ class Slice:
 
     @property
     def hour_cost(self) -> Decimal | None:
-        return (self.payroll / self.hours) if self.hours else None
+        return (self.payroll / self.hours) if self.hours and self.payroll else None
 
     @property
     def enough_base(self) -> bool:
@@ -186,6 +190,11 @@ class Analytics:
     @property
     def payroll(self) -> Decimal:
         return sum((month.payroll for month in self.months), ZERO)
+
+    @property
+    def payroll_known(self) -> bool:
+        """Хоть в одном месяце расчёт есть. Иначе нули в ФОТ — «не посчитано», а не ответ."""
+        return any(month.payroll for month in self.months)
 
     @property
     def hours(self) -> Decimal:
