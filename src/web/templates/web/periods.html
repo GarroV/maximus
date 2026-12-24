@@ -28,10 +28,10 @@
 {% endcomment %}
 <form method="post" action="{% url 'period-open' %}" class="search row">
   {% csrf_token %}
-  <p class="field">
+  <div class="field">
     <label for="open-month">{% translate "Завести месяц" %}</label>
     <input type="month" id="open-month" name="month" value="{{ next_month }}" required>
-  </p>
+  </div>
   <button class="primary" type="submit">{% translate "Завести" %}</button>
 </form>
 {% endif %}

@@ -27,27 +27,27 @@
 
 <form class="upload card" method="post" action="{% url 'directory-expense-items-upload' %}" enctype="multipart/form-data">
   {% csrf_token %}
-  <p class="field">
+  <div class="field">
     <label for="upload-file">{% translate "Файл бухгалтера (.xlsx)" %}</label>
     <input type="file" id="upload-file" name="file" accept=".xlsx" required>
-  </p>
-  <p class="field">
+  </div>
+  <div class="field">
     <label for="upload-pnl">{% translate "Строка P&L для статей, где её нет в файле" %}</label>
     <select id="upload-pnl" name="pnl_item">
       <option value="">{% translate "Не задана — такие строки будут пропущены" %}</option>
       {% for line in lines %}<option value="{{ line.id }}">{{ line.title }}</option>{% endfor %}
     </select>
-  </p>
-  <p class="field">
+  </div>
+  <div class="field">
     <label for="upload-language">{% translate "Язык названий в файле" %}</label>
     <select id="upload-language" name="language">
       {% for language in languages %}<option value="{{ language.code }}"{% if language.selected %} selected{% endif %}>{{ language.title }}</option>{% endfor %}
     </select>
-  </p>
-  <p class="field">
+  </div>
+  <div class="field">
     <label for="upload-from">{% translate "Статьи действуют с" %}</label>
     <input type="date" id="upload-from" name="valid_from" value="{{ starts }}">
-  </p>
+  </div>
   <button class="primary" type="submit">{% translate "Загрузить из файла" %}</button>
 </form>
 {% endblock %}

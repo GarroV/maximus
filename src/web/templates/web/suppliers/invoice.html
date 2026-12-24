@@ -51,11 +51,11 @@
 Причину требует и сама схема, а не только форма.
 {% endcomment %}
 <form class="search row" method="post" action="{{ not_ours_url }}">{% csrf_token %}
-  <p class="field">
+  <div class="field">
     <label for="not-ours-why">{% translate "Почему бумага чужая" %}</label>
     <input type="text" id="not-ours-why" name="why" required
            placeholder="{% translate 'Например: накладная соседнего арендатора' %}">
-  </p>
+  </div>
   <button type="submit">{% translate "Не наша" %}</button>
 </form>
 {% endif %}

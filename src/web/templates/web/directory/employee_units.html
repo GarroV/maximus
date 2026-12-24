@@ -63,12 +63,12 @@
 {% endcomment %}
 {% if units_posted_note %}<p class="note">{{ units_posted_note }}</p>{% endif %}
 <form class="card" method="post">{% csrf_token %}
-  <p class="field">
+  <div class="field">
     {% translate "Набор точек берётся тем, каким он был на первое число считаемого месяца." as units_from_help %}
     {% translate "Точки действуют с" as units_from_label %}
     {% include "web/components/field.html" with id="units_from" name="units_from" label=units_from_label required=True type="date" help=units_from_help %}
-  </p>
-  <p class="field">
+  </div>
+  <div class="field">
     <fieldset class="checks">
       <legend class="field-label">{% translate "Точки" %}</legend>
       {% comment %}
@@ -97,7 +97,7 @@
       {% endfor %}
       <span class="note">{% blocktranslate %}Доли можно не задавать вовсе — тогда поровну. Если задаёте, задавайте у всех отмеченных точек сразу: пустая доля считается единицей, и рядом с 0,7 это дало бы не те проценты, которые вы имели в виду.{% endblocktranslate %}</span>
     </fieldset>
-  </p>
+  </div>
   <button type="submit" class="primary">{% translate "Сохранить точки" %}</button>
 </form>
 {% endif %}

@@ -28,7 +28,7 @@
 нет (T072).
 {% endcomment %}{% load i18n %}
 {% for field in fields %}
-<p class="field">
+<div class="field">
   {% if field.kind == "note" %}
     <span class="field-label">{{ field.label }}</span>
     <span>{{ field.value }}</span>
@@ -71,5 +71,5 @@
   {% else %}
     {% include "web/components/field.html" with id=field.name name=field.name label=field.label value=field.value required=field.required help=field.help %}
   {% endif %}
-</p>
+</div>
 {% endfor %}

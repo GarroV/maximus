@@ -71,9 +71,9 @@
   {% endif %}
   <p class="note">{{ receipt.about }}</p>
   <form method="post" action="{{ receipt_url }}" enctype="multipart/form-data">{% csrf_token %}
-    <p class="field">
+    <div class="field">
       {% include "web/components/field.html" with id="receipt" name="receipt" label="" type="file" accept=receipt_accept %}
-    </p>
+    </div>
     <button type="submit">{% if receipt.attached %}{% translate "Заменить чек" %}{% else %}{% translate "Приложить чек" %}{% endif %}</button>
   </form>
 </div>
