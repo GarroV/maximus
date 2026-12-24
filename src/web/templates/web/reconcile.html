@@ -296,7 +296,7 @@
 <h2 id="decide">{% blocktranslate with n=undecided|length %}Ждут решения: {{ n }}{% endblocktranslate %}</h2>
 <p class="note">{% translate "По каждому расхождению скажите, чья ошибка, и коротко почему." %}</p>
 {% for found in undecided %}
-<form class="card decide" method="post" action="{% url 'reconciliation-decide' found.id %}">{% csrf_token %}
+<form class="card" method="post" action="{% url 'reconciliation-decide' found.id %}">{% csrf_token %}
   <p><b>{{ found.person }}</b> · {{ found.component }}</p>
   <p class="note">{% blocktranslate with ours=found.ours theirs=found.theirs diff=found.diff %}У нас {{ ours }}, в таблице {{ theirs }}, разница {{ diff }}{% endblocktranslate %}</p>
   {% translate "Чья ошибка" as decision_label %}{% translate "Не выбрана" as not_chosen %}

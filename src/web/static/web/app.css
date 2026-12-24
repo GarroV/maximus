@@ -1715,6 +1715,7 @@ form.card.expense-form { max-width: 560px; }
   background: var(--accent-soft); color: var(--accent); cursor: pointer; text-align: center;
 }
 .expense-form .shot-tile { font-size: var(--fs-lead); font-weight: var(--w-semibold); }
+.shot-tile__title { display: block; }
 .shot-tile:hover { border-color: var(--accent); }
 .shot-tile:focus-within { outline: none; box-shadow: 0 0 0 3px var(--focus-soft); border-color: var(--accent); }
 .shot-tile input[type="file"] {

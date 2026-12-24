@@ -79,8 +79,8 @@ def test_a_step_turns_green_from_the_data_and_the_button_moves_on(client):
 
 def test_a_country_calendar_that_already_exists_makes_its_step_green(client):
     """Календарь общий для страны (#100): чужой, но уже заведённый, шаг закрывает."""
-    from decimal import Decimal
     from datetime import date
+    from decimal import Decimal
 
     from core.models import Calendar
 

@@ -99,7 +99,9 @@ def test_analytics_pages_link_to_each_other(client, web_env):
 
     assert 'aria-current="page">Стоимость труда<' in cost
     for title, url in (("Кто уходит", "/turnover/"), ("Часы и переработки", "/work-hours/")):
-        assert f'href="{url}' in cost and title in cost, f"со страницы стоимости нет ссылки на «{title}»"
+        assert f'href="{url}' in cost and title in cost, (
+            f"со страницы стоимости нет ссылки на «{title}»"
+        )
         page = body(client.get(url))
         assert f'aria-current="page">{title}<' in page
         assert 'href="/labor-cost/' in page
@@ -113,5 +115,6 @@ def test_incoming_documents_stay_lit_on_invoices_and_papers(client, web_env):
         page = body(client.get(path))
         nav = page[page.index('<nav class="sidenav"'):]
         assert re.search(
-            r'<a class="sidenav__current" href="/inbox/" aria-current="location"', nav[:nav.index("</nav>")]
+            r'<a class="sidenav__current" href="/inbox/" aria-current="location"',
+            nav[:nav.index("</nav>")],
         ), f"{path}: «Входящие документы» не подсвечены"
