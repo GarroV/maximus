@@ -10,7 +10,14 @@ import re
 
 from conftest import body, login_as
 from test_cash_expense import (  # noqa: F401
-    URL, entry_key, facts_of, facts_removed, item, payload, tenant, units,
+    URL,
+    entry_key,
+    facts_of,
+    facts_removed,
+    item,
+    payload,
+    tenant,
+    units,
 )
 from test_directory import payruns_restored, sql  # noqa: F401
 
