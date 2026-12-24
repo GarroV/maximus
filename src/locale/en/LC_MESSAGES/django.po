@@ -5155,7 +5155,7 @@ msgstr "Not uploaded."
 
 #: web/templates/web/directory/list.html:46
 msgid "Найти"
-msgstr "Search"
+msgstr "Find"
 
 #: web/templates/web/directory/list.html:66
 msgid "Файл бухгалтера (.xlsx)"

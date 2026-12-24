@@ -442,6 +442,7 @@ def test_a_new_space_finds_the_shared_payroll_rule(client, platform_admin, space
         "title": "Dodo Network Check", "code": "net-rule-check",
         "country_code": "HR", "base_currency": "EUR", "report_currency": "EUR",
         "admin_username": "net-rule-boss", "admin_full_name": "Первый человек",
+        "admin_email": "net-rule-boss@example.test",
         "admin_password": "very-secret-1", "role_code": "admin",
     })
     client.post("/logout/")

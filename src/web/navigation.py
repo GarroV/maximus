@@ -314,7 +314,6 @@ def sections(request) -> dict:
     from django.conf import settings
     from django.urls import reverse
 
-    from . import permissions
     from .principal import get_current_principal
 
     who = get_current_principal(request)

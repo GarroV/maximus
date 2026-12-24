@@ -14,6 +14,7 @@ from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import IntegrityError, transaction
 from django.db.models import Count
 from django.shortcuts import redirect, render
+from django.urls import reverse
 from django.utils.translation import gettext as _
 
 from core import platform
@@ -252,6 +253,7 @@ def space(request, tenant_id):
         "web/platform/space.html",
         {
             "space": found,
+            "space_cuts": _space_cuts(found),
             "people": _people(tenant_id),
             "organizations_count": LegalEntity.objects.filter(tenant=found).count(),
             "credentials": None,
@@ -391,6 +393,15 @@ def _operator(view):
     return guarded
 
 
+def _space_cuts(space):
+    """Ряд ссылок внутри пространства для компонента `cuts.html`: люди, организации, история."""
+    return [
+        {"title": _("Люди и доступы"), "url": reverse("platform-space", args=[space.pk])},
+        {"title": _("Организации"), "url": reverse("platform-organizations", args=[space.pk])},
+        {"title": _("История"), "url": f"{reverse('platform-history')}?space={space.pk}"},
+    ]
+
+
 def _page(request, template, context=None, *, error="", status=200):
     response = render(request, "web/platform/" + template + ".html", {
         "credentials": None,
@@ -524,7 +535,8 @@ def organizations(request, tenant_id):
     if request.method == "POST":
         return organization_edit(request, tenant_id)
     return _page(request, "organizations", {
-        "space": found, "organizations": LegalEntity.objects.filter(tenant=found).order_by("title"),
+        "space": found, "space_cuts": _space_cuts(found),
+        "organizations": LegalEntity.objects.filter(tenant=found).order_by("title"),
     })
 
 
