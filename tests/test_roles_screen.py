@@ -326,3 +326,49 @@ def test_removing_a_role_the_person_does_not_hold_is_refused(client, web_env):
         )
     finally:
         extra.delete()
+
+
+def test_an_expired_role_is_granted_again_without_removing_it_first(client, web_env):
+    """Истёкшая роль доступа не даёт — значит выдаётся заново, а не «уже есть» (#954).
+
+    Действующую роль выдача по-прежнему отвергает словами; истёкшую заменяет
+    новым сроком в той же строке (ключ «человек + роль» уникален), и в истории
+    остаётся запись о выдаче, а не о снятии того, чего не действовало.
+    """
+    from datetime import date, timedelta
+
+    from core.models import AccessLogEntry, Membership
+
+    login_as(client, "admin")
+    html = body(client.get("/roles/"))
+    manager = role_id(html, "director")
+    person = re.search(
+        r'/roles/people/([0-9a-f-]+)/', person_row(body(client.get("/roles/people/")), "Бухгалтер"),
+    ).group(1)
+    url = f"/roles/people/{person}/"
+    held = Membership.objects.filter(user_id=person, role_id=manager)
+    assert not held.exists(), "у бухгалтера уже есть эта роль — тест исходит из чистого сида"
+    try:
+        response = client.post(url, {
+            "role": manager, "until": (date.today() + timedelta(days=5)).isoformat(),
+            "reason": "замена на время отпуска",
+        })
+        assert response.status_code == 302
+        # Действующая роль: отказ словами, как раньше.
+        again = client.post(url, {"role": manager, "reason": "ещё раз"})
+        assert again.status_code == 409
+        assert "уже есть" in body(again)
+
+        # Срок вышел — доступа нет, и выдать заново можно.
+        held.update(expires_at=date.today() - timedelta(days=1))
+        before = AccessLogEntry.objects.count()
+        renewed = client.post(url, {
+            "role": manager, "until": (date.today() + timedelta(days=30)).isoformat(),
+            "reason": "второй отпуск",
+        })
+        assert renewed.status_code == 302, body(renewed)
+        row = held.get()
+        assert row.expires_at == date.today() + timedelta(days=30)
+        assert AccessLogEntry.objects.count() == before + 1, "выдача не попала в историю"
+    finally:
+        held.delete()
