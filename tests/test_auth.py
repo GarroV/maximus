@@ -28,7 +28,7 @@ from pathlib import Path
 
 import pytest
 
-from conftest import body, login_as, period_url, wipe_payruns
+from conftest import body, login_as, period_url, wipe_payruns, without_csrf
 
 JUNE = "2026-06-01"
 
@@ -154,7 +154,7 @@ def test_the_login_page_names_no_ledger_to_anonymous(client):
     Ролям названия и регистров, и точек показываются **после** входа — на своих
     экранах, где видно ровно то, что видно этой роли.
     """
-    text = body(client.get("/login/"))
+    text = without_csrf(body(client.get("/login/")))
 
     assert "войти" in text, "панель быстрого входа выключена — тест проверяет не то"
     for word in (

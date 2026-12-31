@@ -496,6 +496,19 @@ def body(response) -> str:
     return response.content.decode()
 
 
+_CSRF_FIELD = re.compile(r"<input\b[^>]*\bcsrfmiddlewaretoken\b[^>]*>", re.IGNORECASE)
+
+
+def without_csrf(html: str) -> str:
+    """Страница без значения CSRF-токена.
+
+    Токен — случайная строка, и изредка в ней встречается «BG1» или другое слово,
+    которое тест ищет как «на странице этого нет» (GarroV/backlog#2494). Проверки
+    на отсутствие подстроки читают текст через эту функцию, а не сырой HTML.
+    """
+    return _CSRF_FIELD.sub("", html)
+
+
 def person_row(html: str, name: str) -> str:
     """Строка человека на экране ролей — а не первая строка с таким текстом.
 
