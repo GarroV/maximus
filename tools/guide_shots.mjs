@@ -44,7 +44,7 @@
  * считая {period}, который сам по себе адресом не бывает). Иначе это путь, и
  * внутри него меняются `{period}` и `{employee}`.
  */
-import { readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { APP, evalIn, goto, login, send } from "./guide_browser.mjs";
 import { prepare } from "./guide_prepare.mjs";
 
@@ -53,6 +53,10 @@ if (!OUT) {
   console.error("нужен путь: node tools/guide_shots.mjs <куда-складывать>");
   process.exit(1);
 }
+
+// Папку создаём до подготовки стенда: подготовка идёт минуты, и узнать после неё,
+// что писать некуда, значит увидеть 21 одинаковую «НЕ снято» вместо одной причины.
+await mkdir(OUT, { recursive: true });
 
 if (!process.env.SKIP_PREPARE) {
   await prepare();

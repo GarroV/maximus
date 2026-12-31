@@ -58,6 +58,7 @@ def main() -> int:
             print(" ", line)
         return 1
 
+    target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(built, encoding="utf-8")
     size_bytes = target.stat().st_size
     size = size_bytes / 1024 / 1024
