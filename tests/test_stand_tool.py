@@ -112,11 +112,43 @@ def test_ours_is_told_apart_by_the_ports_our_containers_actually_hold():
 @pytest.mark.parametrize(
     "answer, verdict",
     [
-        ("12\n", "12"),
         ("Error response from daemon: No such container: x-demo-1", "нет контейнера"),
-        ("grep: /app/src/web/static/web/tokens.css: No such file or directory", "нет файла"),
+        ("sha256sum: /app/src/web/static/web/tokens.css: No such file or directory", "нет файла"),
     ],
 )
 def test_a_missing_container_is_not_the_same_as_a_stale_image(answer, verdict):
-    """Три разных ответа не сливаются в один — иначе вывод называет чужую причину."""
-    assert stand.design_system(lambda sh, timeout=40: answer, "x", "demo") == verdict
+    """Разные ответы не сливаются в один — иначе вывод называет чужую причину."""
+    got = stand.design_system(lambda sh, timeout=40: answer, "x", "demo")
+    assert set(got.values()) == {verdict}
+
+
+def _fake_call(container_hash_of: dict[str, str]):
+    def call(cmd: str, timeout: int = 40) -> str:
+        name = cmd.rsplit("/", 1)[-1]
+        digest = container_hash_of.get(name)
+        return f"{digest}  /app/src/web/static/web/{name}\n" if digest else "No such file"
+    return call
+
+
+def _local_hash(name: str) -> str:
+    import hashlib
+    return hashlib.sha256((ROOT / "src/web/static/web" / name).read_bytes()).hexdigest()
+
+
+def test_design_system_is_compared_by_content_not_by_token_count():
+    """GarroV/backlog#943: смена значения при том же числе токенов — расхождение."""
+    same = {"tokens.css": _local_hash("tokens.css"), "app.css": _local_hash("app.css")}
+    assert stand.design_system(_fake_call(same), "p") == {
+        "tokens.css": "совпадает", "app.css": "совпадает"}
+
+    changed = {**same, "app.css": "0" * 64}
+    assert stand.design_system(_fake_call(changed), "p")["app.css"] == "расходится"
+    assert stand.design_system(_fake_call({}), "p") == {
+        "tokens.css": "нет файла", "app.css": "нет файла"}
+
+
+def test_crlf_checkout_in_the_image_is_not_a_difference():
+    import hashlib
+    data = (ROOT / "src/web/static/web/tokens.css").read_bytes().replace(b"\r\n", b"\n")
+    crlf = hashlib.sha256(data.replace(b"\n", b"\r\n")).hexdigest()
+    assert crlf in stand.content_hashes(data)
