@@ -262,6 +262,7 @@ def read_po(path: Path) -> list[dict]:
             # Все формы: по ним видно непереведённую вторую форму.
             "forms": ["".join(form) for form in item["forms"]],
             "fuzzy": item["fuzzy"],
+            "plural": item["plural"],
             # Подделка: в записи есть и голый `msgstr`, и `msgid_plural`.
             "mixed": item["single"] and item["plural"],
         }
@@ -377,6 +378,25 @@ def test_catalog_has_no_empty_or_fuzzy_translations(language):
     assert not missing, f"{language}: без перевода {len(missing)}:\n" + "\n".join(missing)
 
 
+def stale_msgids(compiled, entries: list[dict]) -> list[str]:
+    """Записи `.po`, которых в собранном `.mo` нет или чьи формы другие.
+
+    Сверяется **каждая** форма, а не только первая: у русского каталога `msgid`
+    и `msgstr[0]` плюральной записи совпадают текстуально, и «в `.mo` записи нет
+    вовсе» (gettext откатывается к `msgid`) выглядело так же, как «перевод
+    правильный» (GarroV/backlog#880). Формы читаются из словаря каталога
+    напрямую: у плюральной записи он хранит их под ключом `(msgid, номер)`.
+    """
+    stale = []
+    for item in entries:
+        for number, form in enumerate(item["forms"]):
+            key = (item["msgid"], number) if item["plural"] else item["msgid"]
+            if compiled._catalog.get(key) != form:
+                stale.append(item["msgid"])
+                break
+    return stale
+
+
 @pytest.mark.parametrize("language", sorted(CATALOG_DIRS))
 def test_compiled_catalog_matches_the_source_one(language):
     """`.mo` собран из нынешнего `.po`.
@@ -394,15 +414,35 @@ def test_compiled_catalog_matches_the_source_one(language):
     assert mo.exists(), f"нет собранного каталога {mo.relative_to(ROOT)}"
     with mo.open("rb") as handle:
         compiled = gettext_module.GNUTranslations(handle)
-    stale = [
-        item["msgid"]
-        for item in catalog(language)
-        if compiled.gettext(item["msgid"]) != item["msgstr"]
-    ]
+    stale = stale_msgids(compiled, catalog(language))
     assert not stale, (
         f"{language}: .mo отстал от .po на {len(stale)} строк "
         f"(соберите: django-admin compilemessages):\n" + "\n".join(stale[:20])
     )
+
+
+
+def test_a_compiled_catalog_without_plural_forms_is_seen_as_stale(tmp_path):
+    """Проверка самой проверки (GarroV/backlog#880): `.mo` без форм — устарел.
+
+    Русская запись `ждёт разбора … бумага` совпадает с собственным `msgstr[0]`,
+    поэтому отсутствие записи в `.mo` по первой форме не видно вовсе.
+    """
+    import gettext as gettext_module
+
+    entries = [{
+        "msgid": "ждёт разбора %(n)s бумага", "plural": True,
+        "forms": ["ждёт разбора %(n)s бумага", "ждут разбора %(n)s бумаги",
+                  "ждут разбора %(n)s бумаг"],
+    }]
+    empty = gettext_module.NullTranslations()
+    empty._catalog = {}
+    assert stale_msgids(empty, entries) == ["ждёт разбора %(n)s бумага"]
+
+    built = gettext_module.NullTranslations()
+    built._catalog = {("ждёт разбора %(n)s бумага", number): form
+                      for number, form in enumerate(entries[0]["forms"])}
+    assert stale_msgids(built, entries) == []
 
 
 # Извлечённые строки считаются один раз на язык: `makemessages` — это внешний
