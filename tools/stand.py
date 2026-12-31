@@ -22,6 +22,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import re
 import subprocess
 import sys
@@ -162,24 +163,46 @@ def version(call, cd: str) -> dict:
     return {"commit": commit, "behind": count}
 
 
-def design_system(call, prefix: str, service: str = "app") -> str:
-    """Доехала ли дизайн-система в работающий образ — считаем токены внутри.
+DESIGN_FILES = ("tokens.css", "app.css")
+DESIGN_DIR = "/app/src/web/static/web"
 
-    Три разных ответа, и они не сливаются в один. «Контейнера нет» — это не
-    «образ старее дизайн-системы»: первое означает, что стенд не поднят, второе
-    — что поднят не тот образ. Раньше оба показывались как второе, и вывод
-    уверенно называл причину, которой не было.
+
+def content_hashes(data: bytes) -> set[str]:
+    """Хеши файла в обоих видах строк: LF и CRLF.
+
+    На Windows `git checkout` кладёт файлы с CRLF, и образ, собранный оттуда,
+    несёт их так же. Сырой хеш разошёлся бы на каждом файле при тождественном
+    содержимом, а нормализовать внутри контейнера нельзя: кавычки не переживают
+    путь bash → ssh → PowerShell → docker exec (см. комментарий ниже).
     """
-    # Через grep, а не python -c: вложенные кавычки не переживают путь
-    # bash → ssh → PowerShell → docker exec и молча ломаются (проверено).
-    out = call(f"docker exec {prefix}-{service}-1 grep -c -E '^[[:space:]]*--' "
-               f"/app/src/web/static/web/tokens.css")
-    m = re.search(r"^\s*(\d+)\s*$", out, re.M)
-    if m:
-        return m.group(1)
-    if re.search(r"No such container|is not running", out, re.I):
-        return "нет контейнера"
-    return "нет файла"
+    lf = data.replace(b"\r\n", b"\n")
+    crlf = lf.replace(b"\n", b"\r\n")
+    return {hashlib.sha256(variant).hexdigest() for variant in (lf, crlf)}
+
+
+def design_system(call, prefix: str, service: str = "app") -> dict[str, str]:
+    """Доехала ли дизайн-система в работающий образ — сверяем СОДЕРЖИМОЕ файлов.
+
+    По каждому листу один из ответов: «совпадает», «расходится», «нет файла».
+    Счёт токенов («159 против 159») был слеп ко всему, кроме числа строк: смена
+    значения, переименование токена и целиком переписанный `app.css` проходили
+    как «совпадает» (GarroV/backlog#943). Отдельно, не вместе с ними, —
+    «нет контейнера»: это стенд не поднят, а не образ старее дизайн-системы.
+    """
+    result: dict[str, str] = {}
+    for name in DESIGN_FILES:
+        # Через sha256sum, а не python -c: вложенные кавычки не переживают путь
+        # bash → ssh → PowerShell → docker exec и молча ломаются (проверено).
+        out = call(f"docker exec {prefix}-{service}-1 sha256sum {DESIGN_DIR}/{name}")
+        if re.search(r"No such container|is not running", out, re.I):
+            return {name: "нет контейнера" for name in DESIGN_FILES}
+        m = re.match(r"\s*([0-9a-f]{64})\b", out)
+        if not m:
+            result[name] = "нет файла"
+            continue
+        local_bytes = (ROOT / "src/web/static/web" / name).read_bytes()
+        result[name] = "совпадает" if m.group(1) in content_hashes(local_bytes) else "расходится"
+    return result
 
 
 def funnel(prefix: str) -> list[tuple[str, str]]:
@@ -249,20 +272,18 @@ def main() -> int:
     print(f"  {verdict}{OFF}")
 
     head("Дизайн-система в работающих образах")
-    ref = sum(1 for line in (ROOT / "src/web/static/web/tokens.css").read_text().splitlines()
-              if line.strip().startswith("--"))
     # Демо живёт под отдельным профилем compose и на обычном `up -d` остаётся
     # на прежнем образе — молча. Именно так стенд и разъехался 22.08.
     for service, title in (("app", "приложение"), ("demo", "демо")):
-        tokens = design_system(call, prefix, service)
-        if tokens.isdigit():
-            same = int(tokens) == ref
-            print(f"  {title:12} токенов {tokens} против {ref} в репозитории "
-                  f"{OK + '— совпадает' if same else WARN + '— РАСХОДЯТСЯ'}{OFF}")
-        elif tokens == "нет контейнера":
+        verdicts = design_system(call, prefix, service)
+        if set(verdicts.values()) == {"нет контейнера"}:
             print(f"  {title:12} {BAD}контейнера нет — стенд не поднят (профиль demo?){OFF}")
-        else:
-            print(f"  {title:12} {BAD}tokens.css нет — образ старее дизайн-системы{OFF}")
+            continue
+        for name, verdict in verdicts.items():
+            colour = OK if verdict == "совпадает" else BAD if verdict == "нет файла" else WARN
+            print(f"  {title:12} {name:11} {colour}{verdict} с репозиторием{OFF}"
+                  if verdict == "совпадает" else
+                  f"  {title:12} {name:11} {colour}{verdict.upper()}{OFF}")
 
     if is_remote:
         head("Что видно из интернета")
